@@ -158,6 +158,84 @@
         @endif
     </div>
 
+    {{-- Calendar --}}
+    <div class="db-card">
+        <div class="db-card-header">
+            <h2 class="db-card-title"><i class="fa-solid fa-calendar-days"></i> Booking Calendar</h2>
+            <span class="db-badge">{{ now()->format('F Y') }}</span>
+        </div>
+        <div id="calendar-container" style="padding:16px;">
+            <div id="calendar-header" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+                <button id="prev-month" class="db-btn-sm" style="padding:8px 16px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);color:var(--text-primary);cursor:pointer;">
+                    <i class="fa-solid fa-chevron-left"></i>
+                </button>
+                <h3 id="calendar-title" style="font-size:1.1rem;font-weight:600;color:var(--text-primary);">{{ now()->format('F Y') }}</h3>
+                <button id="next-month" class="db-btn-sm" style="padding:8px 16px;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);color:var(--text-primary);cursor:pointer;">
+                    <i class="fa-solid fa-chevron-right"></i>
+                </button>
+            </div>
+            <div id="calendar-grid" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;">
+                <div class="calendar-day-header" style="text-align:center;padding:8px;font-size:.8rem;font-weight:600;color:var(--text-muted);">Sun</div>
+                <div class="calendar-day-header" style="text-align:center;padding:8px;font-size:.8rem;font-weight:600;color:var(--text-muted);">Mon</div>
+                <div class="calendar-day-header" style="text-align:center;padding:8px;font-size:.8rem;font-weight:600;color:var(--text-muted);">Tue</div>
+                <div class="calendar-day-header" style="text-align:center;padding:8px;font-size:.8rem;font-weight:600;color:var(--text-muted);">Wed</div>
+                <div class="calendar-day-header" style="text-align:center;padding:8px;font-size:.8rem;font-weight:600;color:var(--text-muted);">Thu</div>
+                <div class="calendar-day-header" style="text-align:center;padding:8px;font-size:.8rem;font-weight:600;color:var(--text-muted);">Fri</div>
+                <div class="calendar-day-header" style="text-align:center;padding:8px;font-size:.8rem;font-weight:600;color:var(--text-muted);">Sat</div>
+            </div>
+            <div id="calendar-days" style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;"></div>
+        </div>
+    </div>
+
+    {{-- Active Bookings --}}
+    <div class="db-card">
+        <div class="db-card-header">
+            <h2 class="db-card-title"><i class="fa-solid fa-calendar-check"></i> Active Bookings</h2>
+            <span class="db-badge gold">{{ $activeBookings->count() }} Active</span>
+        </div>
+        @if($activeBookings->count() > 0)
+        <div class="db-table-wrap">
+            <table class="db-table">
+                <thead>
+                    <tr>
+                        <th>Guest</th>
+                        <th>Room</th>
+                        <th>Check-in</th>
+                        <th>Check-out</th>
+                        <th>Status</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($activeBookings as $booking)
+                    <tr>
+                        <td>
+                            <div style="font-weight:600;color:var(--text-primary);">{{ $booking->guest_name ?? $booking->user->name ?? '—' }}</div>
+                            <div style="font-size:.8rem;color:var(--text-secondary);">{{ $booking->guest_count }} guest(s)</div>
+                        </td>
+                        <td>
+                            <div class="db-td-room">
+                                <span class="db-td-room-num">{{ $booking->room->room_number ?? '—' }}</span>
+                                <span class="db-td-room-type">{{ $booking->room->roomType->name ?? '—' }}</span>
+                            </div>
+                        </td>
+                        <td>{{ \Carbon\Carbon::parse($booking->check_in_date)->format('M d, Y') }}</td>
+                        <td>{{ \Carbon\Carbon::parse($booking->check_out_date)->format('M d, Y') }}</td>
+                        <td><span class="db-status status-{{ $booking->status }}">{{ str_replace('_', ' ', ucfirst($booking->status)) }}</span></td>
+                        <td><a href="{{ route('bookings.show', $booking) }}" class="db-link-sm">View</a></td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+        @else
+        <div class="db-empty">
+            <i class="fa-solid fa-calendar-xmark"></i>
+            <p>No active bookings at this time.</p>
+        </div>
+        @endif
+    </div>
+
     {{-- Quick Actions --}}
     <div class="db-card">
         <div class="db-card-header">
@@ -219,6 +297,101 @@
 
     tick();
     setInterval(tick, 1000);
+})();
+
+// Calendar functionality
+(function(){
+    const bookingsData = @json($activeBookings);
+    let currentDate = new Date();
+    
+    const calendarTitle = document.getElementById('calendar-title');
+    const calendarDays = document.getElementById('calendar-days');
+    const prevMonthBtn = document.getElementById('prev-month');
+    const nextMonthBtn = document.getElementById('next-month');
+
+    function renderCalendar(date) {
+        calendarDays.innerHTML = '';
+        
+        const year = date.getFullYear();
+        const month = date.getMonth();
+        
+        calendarTitle.textContent = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+        
+        const firstDay = new Date(year, month, 1);
+        const lastDay = new Date(year, month + 1, 0);
+        const startDay = firstDay.getDay();
+        const totalDays = lastDay.getDate();
+        
+        // Empty cells for days before the first day of the month
+        for (let i = 0; i < startDay; i++) {
+            const emptyCell = document.createElement('div');
+            emptyCell.style.padding = '12px';
+            emptyCell.style.background = 'var(--surface)';
+            emptyCell.style.borderRadius = 'var(--radius-md)';
+            calendarDays.appendChild(emptyCell);
+        }
+        
+        // Days of the month
+        for (let day = 1; day <= totalDays; day++) {
+            const dayCell = document.createElement('div');
+            dayCell.style.padding = '12px';
+            dayCell.style.background = 'var(--surface)';
+            dayCell.style.borderRadius = 'var(--radius-md)';
+            dayCell.style.textAlign = 'center';
+            dayCell.style.fontSize = '0.9rem';
+            dayCell.style.fontWeight = '600';
+            dayCell.style.color = 'var(--text-primary)';
+            dayCell.style.border = '1px solid var(--border)';
+            dayCell.style.cursor = 'pointer';
+            dayCell.style.transition = 'all 0.2s';
+            
+            const currentDateStr = `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            
+            // Check if this day has bookings
+            const dayBookings = bookingsData.filter(booking => {
+                const checkIn = new Date(booking.check_in_date);
+                const checkOut = new Date(booking.check_out_date);
+                const cellDate = new Date(currentDateStr);
+                return cellDate >= checkIn && cellDate <= checkOut;
+            });
+            
+            if (dayBookings.length > 0) {
+                dayCell.style.background = 'rgba(184, 154, 46, 0.2)';
+                dayCell.style.borderColor = '#B89A2E';
+                dayCell.title = `${dayBookings.length} booking(s)`;
+                
+                const indicator = document.createElement('div');
+                indicator.style.width = '6px';
+                indicator.style.height = '6px';
+                indicator.style.background = '#B89A2E';
+                indicator.style.borderRadius = '50%';
+                indicator.style.margin = '4px auto 0';
+                dayCell.appendChild(indicator);
+            }
+            
+            // Highlight today
+            const today = new Date();
+            if (day === today.getDate() && month === today.getMonth() && year === today.getFullYear()) {
+                dayCell.style.background = 'var(--gold)';
+                dayCell.style.color = '#fff';
+            }
+            
+            dayCell.textContent = day;
+            calendarDays.appendChild(dayCell);
+        }
+    }
+
+    prevMonthBtn.addEventListener('click', () => {
+        currentDate.setMonth(currentDate.getMonth() - 1);
+        renderCalendar(currentDate);
+    });
+
+    nextMonthBtn.addEventListener('click', () => {
+        currentDate.setMonth(currentDate.getMonth() + 1);
+        renderCalendar(currentDate);
+    });
+
+    renderCalendar(currentDate);
 })();
 </script>
 @endsection

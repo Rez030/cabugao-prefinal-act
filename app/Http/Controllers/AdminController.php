@@ -59,6 +59,13 @@ class AdminController extends Controller
             ->take(10)
             ->get();
 
+        // Active bookings for calendar and active bookings section
+        $activeBookings = Booking::with('room.roomType', 'user')
+            ->whereIn('status', ['reserved', 'confirmed', 'checked_in'])
+            ->where('check_in_date', '>=', now()->startOfMonth())
+            ->where('check_out_date', '<=', now()->endOfMonth()->addMonth())
+            ->get();
+
         // Available rooms for quick actions
         $availableRooms = Room::with('roomType')
             ->where('status', 'available')
@@ -70,6 +77,7 @@ class AdminController extends Controller
             'stats',
             'occupancyRate',
             'recentBookings',
+            'activeBookings',
             'availableRooms'
         ));
     }
