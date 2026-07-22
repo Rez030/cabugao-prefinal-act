@@ -1,6 +1,14 @@
 FROM richarvey/nginx-php-fpm:latest
 
+# Install composer if not present
+RUN if ! command -v composer &> /dev/null; then \
+    curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer; \
+    fi
+
 COPY . .
+
+# Install dependencies during build
+RUN composer install --no-interaction --optimize-autoloader --no-dev
 
 # Image config
 ENV WEBROOT /var/www/html/public
@@ -16,9 +24,8 @@ ENV LOG_CHANNEL stderr
 # Allow composer to run as root
 ENV COMPOSER_ALLOW_SUPERUSER 1
 
-# Run composer install, cache config, run migrations, then start the server
-CMD composer install --no-interaction --optimize-autoloader && \
-    php artisan config:cache && \
+# Cache config and start server
+CMD php artisan config:cache && \
     php artisan route:cache && \
     php artisan view:cache && \
     php artisan storage:link && \
