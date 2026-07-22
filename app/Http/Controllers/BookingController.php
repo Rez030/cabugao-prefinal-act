@@ -77,7 +77,7 @@ class BookingController extends Controller
         $booking = Booking::create($validated);
         $room->update(['status' => 'occupied']);
 
-        $booking->user->notify(new BookingCreatedNotification($booking));
+        $booking->user?->notify(new BookingCreatedNotification($booking));
 
         return redirect()->route('bookings.receipt', $booking)->with('success', 'Booking created.');
     }
@@ -95,7 +95,12 @@ class BookingController extends Controller
     public function edit(Booking $booking): View
     {
         $this->requireAdmin();
-        $rooms = Room::with('roomType')->where('status', 'available')->orWhere('id', $booking->room_id)->get();
+        $rooms = Room::with('roomType')
+            ->where(function($query) use ($booking) {
+                $query->where('status', 'available')
+                      ->orWhere('id', $booking->room_id);
+            })
+            ->get();
         return view('bookings.edit', compact('booking', 'rooms'));
     }
 
@@ -158,7 +163,7 @@ class BookingController extends Controller
 
         $booking->update(['status' => 'confirmed']);
         $booking->room()->update(['status' => 'occupied']);
-        $booking->user->notify(new \App\Notifications\BookingApprovedNotification($booking));
+        $booking->user?->notify(new \App\Notifications\BookingApprovedNotification($booking));
 
         return back()->with('success', 'Booking approved.');
     }
@@ -172,7 +177,7 @@ class BookingController extends Controller
 
         $booking->update(['status' => 'cancelled']);
         $this->tryReleaseRoom($booking->room);
-        $booking->user->notify(new \App\Notifications\BookingRejectedNotification($booking));
+        $booking->user?->notify(new \App\Notifications\BookingRejectedNotification($booking));
 
         return back()->with('success', 'Booking rejected.');
     }
@@ -453,7 +458,7 @@ class BookingController extends Controller
 
         $room->update(['status' => 'occupied']);
 
-        $booking->user->notify(new BookingCreatedNotification($booking));
+        $booking->user?->notify(new BookingCreatedNotification($booking));
 
         \App\Models\User::where('role', 'admin')->each(function ($admin) use ($booking) {
             $admin->notify(new \App\Notifications\NewBookingNotification($booking));
@@ -527,19 +532,13 @@ class BookingController extends Controller
 
     private function validateFileUpload(Request $request): ?string
     {
-        $uploadError = null;
-        if ($request->hasFile('id_image')) {
-            $file = $request->file('id_image');
-            if (! $file->isValid()) {
-                $uploadError = $file->getError();
-            }
+        if (! $request->hasFile('id_image')) {
+            return 'Please select an ID image before continuing.';
         }
 
-        if ($uploadError === null) {
-            $uploadError = $_FILES['id_image']['error'] ?? null;
-        }
-
-        if ($uploadError !== null && $uploadError !== UPLOAD_ERR_OK) {
+        $file = $request->file('id_image');
+        if (! $file->isValid()) {
+            $uploadError = $file->getError();
             $errorMessage = match ($uploadError) {
                 UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'The uploaded ID image must be under 10 MB.',
                 UPLOAD_ERR_PARTIAL => 'The uploaded ID image was only partially uploaded. Please try again.',

@@ -37,7 +37,7 @@ a{text-decoration:none;transition:var(--transition)}
 img{max-width:100%;display:block}
 
 /* ── NAV ── */
-nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 32px;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border-soft);transition:all .3s ease}
+nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:16px 5%;background:rgba(255,255,255,.92);backdrop-filter:blur(20px);border-bottom:1px solid var(--border-soft);transition:all .3s ease}
 nav.scrolled{box-shadow:var(--shadow)}
 .nav-brand{font-family:'Playfair Display',serif;font-size:1.5rem;font-weight:700;color:var(--text-primary);letter-spacing:.02em;display:flex;align-items:center;gap:10px}
 .nav-brand-icon{width:36px;height:36px;background:linear-gradient(135deg,#1A1814,#2A2520);border-radius:8px;display:flex;align-items:center;justify-content:center;color:#B89A2E;font-size:1rem;flex-shrink:0;box-shadow:0 2px 12px rgba(184,154,46,.25),inset 0 1px 0 rgba(255,255,255,.06)}
@@ -48,7 +48,7 @@ nav.scrolled{box-shadow:var(--shadow)}
 .nav-cta:hover{background:var(--gold-dark);transform:translateY(-1px)}
 
 /* ── HERO ── */
-.hero{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:140px 24px 60px;position:relative;z-index:1;overflow:hidden}
+.hero{min-height:70vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:140px 5% 60px;position:relative;z-index:1;overflow:hidden}
 .hero::before{content:'';position:absolute;top:-80px;right:-120px;width:400px;height:400px;border-radius:50%;background:radial-gradient(circle,rgba(184,154,46,.08) 0%,transparent 70%);pointer-events:none}
 .hero::after{content:'';position:absolute;bottom:-60px;left:-80px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(184,154,46,.06) 0%,transparent 70%);pointer-events:none}
 .hero-abstract-line{position:absolute;top:50%;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(184,154,46,.12),transparent);pointer-events:none}
@@ -73,10 +73,10 @@ nav.scrolled{box-shadow:var(--shadow)}
 
 /* ── SECTIONS ── */
 .divider{height:1px;background:var(--border-soft);position:relative;z-index:1;margin:0}
-.section-pad{padding:80px 32px;max-width:1400px;margin:0 auto}
+.section-pad{padding:80px 5%;max-width:100%;margin:0 auto}
 .section-label{font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:600;display:block;margin-bottom:8px}
 .section-title{font-family:'Playfair Display',serif;font-size:clamp(1.6rem,3vw,2.2rem);margin-bottom:12px}
-.section-sub{font-size:1rem;max-width:560px;line-height:1.7}
+.section-sub{font-size:1rem;max-width:100%;line-height:1.7}
 
 /* ── HOTEL AMENITIES ── */
 .amenities-section{position:relative;z-index:1}
@@ -90,8 +90,8 @@ nav.scrolled{box-shadow:var(--shadow)}
 .amenity-card p{font-size:.78rem;color:var(--text-muted);line-height:1.5}
 
 /* ── STATS STRIP ── */
-.stats-strip{padding:60px 32px;position:relative;overflow:hidden}
-.stats-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;text-align:center;position:relative;z-index:1}
+.stats-strip{padding:60px 5%;position:relative;overflow:hidden}
+.stats-grid{max-width:100%;margin:0 auto;display:grid;grid-template-columns:repeat(4,1fr);gap:32px;text-align:center;position:relative;z-index:1}
 .stats-num{font-family:'Playfair Display',serif;font-size:clamp(2rem,3vw,2.8rem);font-weight:700;margin-bottom:4px}
 .stats-label{font-size:.78rem;text-transform:uppercase;letter-spacing:.12em;font-weight:500}
 
@@ -622,8 +622,8 @@ footer{position:relative;z-index:1;padding:48px 32px 32px;border-top:1px solid v
             <div class="room-photo">
                 @php
                     $photoSrc = $room->image
-                        ? Storage::url($room->image)
-                        : ($room->roomType->image ? Storage::url($room->roomType->image) : null);
+                        ? asset('storage/' . $room->image)
+                        : ($room->roomType->image ? asset('storage/' . $room->roomType->image) : null);
                 @endphp
                 @if($photoSrc)
                     <img src="{{ $photoSrc }}" alt="Room {{ $room->room_number }} — {{ $room->roomType->name ?? '' }}" loading="lazy">

@@ -164,7 +164,7 @@ Route::middleware('auth:sanctum')->group(function () {
 // AUTHENTICATED ROUTES
 // ============================================================
 
-Route::middleware(['auth', 'otp.verified'])->group(function () {
+Route::middleware(['auth'])->group(function () {
     // Dashboard
     Route::get('/dashboard', function () {
         if (auth()->user()->isAdmin()) {
@@ -183,7 +183,10 @@ Route::middleware(['auth', 'otp.verified'])->group(function () {
             ->whereNotIn('id', $activeBookingRoomIds)
             ->count();
         $occupiedRooms = Room::where('status', 'occupied')
-            ->orWhereIn('id', $activeBookingRoomIds)
+            ->orWhere(function($query) use ($activeBookingRoomIds) {
+                $query->where('status', 'occupied')
+                      ->orWhereIn('id', $activeBookingRoomIds);
+            })
             ->distinct()
             ->count('id');
         $activeBookings = \App\Models\Booking::where('user_id', auth()->id())
@@ -236,6 +239,9 @@ Route::middleware(['auth', 'otp.verified'])->group(function () {
     Route::get('bookings/{booking}/receipt', [WebBookingController::class, 'receipt'])->name('bookings.receipt');
     Route::get('bookings/{booking}/receipt.pdf', [WebBookingController::class, 'receiptPdf'])->name('bookings.receipt.pdf');
     Route::post('bookings/{booking}/cancel', [WebBookingController::class, 'cancel'])->name('bookings.cancel');
+    Route::get('bookings/{booking}', [WebBookingController::class, 'show'])->name('bookings.show');
+    
+    // Client booking view (no OTP required for viewing own bookings)
     Route::get('my-bookings', [WebBookingController::class, 'myBookings'])->name('bookings.my');
 
     // Profile Management
@@ -244,10 +250,10 @@ Route::middleware(['auth', 'otp.verified'])->group(function () {
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
 
     // ============================================================
-    // ADMIN ROUTES (Admin Only)
+    // ADMIN ROUTES (Admin Only - OTP Required)
     // ============================================================
 
-    Route::prefix('admin')->name('admin.')->middleware('admin')->group(function () {
+    Route::prefix('admin')->name('admin.')->middleware(['admin', 'otp.verified'])->group(function () {
         Route::get('/dashboard', [AdminController::class, 'dashboard'])->name('dashboard');
 
         Route::prefix('bookings')->name('bookings.')->group(function () {
@@ -274,12 +280,14 @@ Route::middleware(['auth', 'otp.verified'])->group(function () {
         Route::post('bookings/{booking}/check-in', [WebBookingController::class, 'checkIn'])->name('bookings.check-in');
     });
 
-    // Resource Routes (Admin Only)
-    Route::middleware('admin')->group(function () {
-        Route::resource('bookings', WebBookingController::class);
+    // Resource Routes (Admin Only - OTP Required)
+    Route::middleware(['admin', 'otp.verified'])->group(function () {
         Route::resource('rooms', RoomController::class);
         Route::resource('room-types', RoomTypeController::class);
         Route::resource('guests', GuestController::class);
+        
+        // Booking resource routes except show (which is accessible by clients)
+        Route::resource('bookings', WebBookingController::class)->except(['show']);
     });
 });
 

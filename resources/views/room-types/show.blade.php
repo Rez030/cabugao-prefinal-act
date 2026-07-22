@@ -21,7 +21,7 @@
 
 @if($roomType->image)
 <div class="rts-cover">
-    <img src="{{ Storage::url($roomType->image) }}" alt="{{ $roomType->name }}">
+    <img src="{{ asset('storage/' . $roomType->image) }}" alt="{{ $roomType->name }}">
     <div class="rts-cover-overlay"></div>
 </div>
 @endif

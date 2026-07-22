@@ -47,6 +47,11 @@ class OtpVerificationController extends Controller
             $request->session()->put('auth_token', $token);
         }
 
+        // Redirect based on user role
+        if ($user && $user->isAdmin()) {
+            return redirect()->route('admin.dashboard');
+        }
+
         return redirect()->route('welcome');
     }
 }

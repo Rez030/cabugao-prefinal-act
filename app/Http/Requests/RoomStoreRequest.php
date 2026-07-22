@@ -15,7 +15,7 @@ class RoomStoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'room_number' => ['required', 'string', Rule::unique('rooms')->ignore($this->route('room'))],
+            'room_number' => ['required', 'string', Rule::unique('rooms')],
             'room_type_id' => ['required', 'exists:room_types,id'],
             'floor' => ['required', 'integer', 'min:0'],
             'status' => ['nullable', 'in:available,occupied,maintenance'],

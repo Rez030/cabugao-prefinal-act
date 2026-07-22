@@ -16,7 +16,7 @@ class LoginNotification extends Notification
     public function __construct()
     {
         $this->ipAddress = request()->ip() ?? 'Unknown';
-        $this->loginTime = now()->setTimezone('Asia/Manila')->format('F j, Y \a\t g:i A T');
+        $this->loginTime = now()->setTimezone(config('app.timezone'))->format('F j, Y \a\t g:i A T');
     }
 
     /**

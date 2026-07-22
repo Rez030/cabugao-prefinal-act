@@ -100,7 +100,7 @@ h3 { font-size: 1.1rem; }
   display: flex;
   align-items: center;
   gap: 20px;
-  padding: 0 28px;
+  padding: 0 5%;
   height: 64px;
   background: rgba(255,255,255,.92);
   backdrop-filter: blur(20px) saturate(180%);
@@ -256,10 +256,10 @@ h3 { font-size: 1.1rem; }
 
 /* ── Content ── */
 .content {
-  max-width: 1400px;
+  max-width: 100%;
   width: 100%;
   margin: 0 auto;
-  padding: 28px 32px 60px;
+  padding: 28px 5% 60px;
   flex: 1;
 }
 

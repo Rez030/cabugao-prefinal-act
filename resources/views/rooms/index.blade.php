@@ -101,8 +101,8 @@
             {{-- Room photo thumbnail --}}
             @php
                 $thumbSrc = $room->image
-                    ? Storage::url($room->image)
-                    : ($room->roomType->image ? Storage::url($room->roomType->image) : null);
+                    ? asset('storage/' . $room->image)
+                    : ($room->roomType->image ? asset('storage/' . $room->roomType->image) : null);
             @endphp
             @if($thumbSrc)
             <div class="rcc-thumb">

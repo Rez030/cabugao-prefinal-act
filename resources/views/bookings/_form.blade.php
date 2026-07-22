@@ -786,5 +786,13 @@
 
     // Run on load (handles edit page pre-filled values)
     onCheckInChange();
+    
+    // Initialize guest stepper with current room selection
+    if (roomSel.value) {
+        const opt = roomSel.options[roomSel.selectedIndex];
+        const maxOcc = parseInt(opt?.dataset.max || 1);
+        updateGuestStepper(maxOcc);
+    }
+    
     updateSummary();
 </script>

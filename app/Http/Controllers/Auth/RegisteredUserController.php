@@ -36,10 +36,10 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        \App\Models\Guest::create([
-            'full_name' => $request->name,
-            'email' => $request->email,
-        ]);
+        \App\Models\Guest::updateOrCreate(
+            ['email' => $request->email],
+            ['full_name' => $request->name, 'phone' => $request->phone ?? null]
+        );
 
         event(new Registered($user));
 

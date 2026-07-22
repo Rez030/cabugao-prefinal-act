@@ -58,7 +58,7 @@ $bookedRoomNumbers = collect($bookedRoomNumbers ?? [])->map(fn ($n) => (string) 
                     <div class="wiz-room-grid" id="room-grid">
                         @foreach($rooms->sortBy('room_number') as $room)
                             @php
-                                $img = $room->image ? Storage::url($room->image) : null;
+                                $img = $room->image ? asset('storage/' . $room->image) : null;
                                 $price = $room->roomType->base_price ?? 0;
                                 $total = $price * $nights;
                                 $status = in_array((string) $room->room_number, $bookedRoomNumbers, true)

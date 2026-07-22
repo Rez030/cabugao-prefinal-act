@@ -31,7 +31,7 @@
                 Edit
             </a>
         @endif
-        @if(!auth()->user()->isAdmin() && in_array($booking->status, ['reserved', 'pending']))
+        @if(!auth()->user()->isAdmin() && in_array($booking->status, ['reserved', 'pending', 'confirmed']))
             <form method="POST" action="{{ route('bookings.cancel', $booking) }}" onsubmit="return confirm('Are you sure you want to cancel this booking? This cannot be undone.')">
                 @csrf
                 <button type="submit" class="button button-ghost" style="color:#DC2626;border-color:#DC2626">

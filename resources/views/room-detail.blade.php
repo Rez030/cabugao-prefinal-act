@@ -44,9 +44,9 @@
             <div class="panel">
                 <div class="cover">
                     @if($room->image)
-                        <img src="{{ Storage::url($room->image) }}" alt="Room {{ $room->room_number }}">
+                        <img src="{{ asset('storage/' . $room->image) }}" alt="Room {{ $room->room_number }}">
                     @elseif($room->roomType?->image)
-                        <img src="{{ Storage::url($room->roomType->image) }}" alt="Room {{ $room->room_number }}">
+                        <img src="{{ asset('storage/' . $room->roomType->image) }}" alt="Room {{ $room->room_number }}">
                     @endif
                     <div class="badge">Book Now</div>
                 </div>

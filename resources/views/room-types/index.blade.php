@@ -15,7 +15,7 @@
         {{-- Cover image --}}
         <div class="rt-card-thumb">
             @if($roomType->image)
-                <img src="{{ Storage::url($roomType->image) }}" alt="{{ $roomType->name }}" loading="lazy">
+                <img src="{{ asset('storage/' . $roomType->image) }}" alt="{{ $roomType->name }}" loading="lazy">
             @else
                 <div class="rt-card-thumb-fallback">
                     <i class="fa-solid fa-door-open"></i>

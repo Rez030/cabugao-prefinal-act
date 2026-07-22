@@ -1,0 +1,43 @@
+﻿[PHP Modules]
+bcmath
+calendar
+Core
+ctype
+date
+dom
+fileinfo
+filter
+gd
+gettext
+hash
+iconv
+json
+lexbor
+libxml
+mbstring
+mysqlnd
+openssl
+pcre
+PDO
+pdo_mysql
+Phar
+random
+readline
+Reflection
+session
+SimpleXML
+SPL
+sqlite3
+standard
+tokenizer
+uri
+xml
+xmlreader
+xmlwriter
+Zend OPcache
+zip
+zlib
+
+[Zend Modules]
+Zend OPcache
+

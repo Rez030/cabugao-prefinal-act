@@ -10,6 +10,11 @@ class EnsureOtpVerified
 {
     public function handle(Request $request, Closure $next)
     {
+        // Skip OTP verification for the OTP verification page itself
+        if ($request->routeIs('otp.verify') || $request->routeIs('otp.verify.post')) {
+            return $next($request);
+        }
+
         if ($request->session()->get('otp_verified') === true) {
             return $next($request);
         }

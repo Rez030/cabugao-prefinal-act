@@ -25,9 +25,8 @@ class BookingApprovedNotification extends Notification
 
     public function toMail($notifiable): MailMessage
     {
-        $nights = (int) ceil(
-            (strtotime($this->booking->check_out_date) - strtotime($this->booking->check_in_date)) / 86400
-        );
+        $nights = \Illuminate\Support\Carbon::parse($this->booking->check_in_date)
+            ->diffInDays(\Illuminate\Support\Carbon::parse($this->booking->check_out_date));
 
         return (new MailMessage)
             ->subject('Booking Approved — Room ' . $this->booking->room_number)
