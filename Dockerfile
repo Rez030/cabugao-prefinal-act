@@ -3,7 +3,6 @@ FROM richarvey/nginx-php-fpm:latest
 COPY . .
 
 # Image config
-ENV SKIP_COMPOSER 1
 ENV WEBROOT /var/www/html/public
 ENV PHP_ERRORS_STDERR 1
 ENV RUN_SCRIPTS 1
@@ -18,7 +17,8 @@ ENV LOG_CHANNEL stderr
 ENV COMPOSER_ALLOW_SUPERUSER 1
 
 # Run composer install, cache config, run migrations, then start the server
-CMD php artisan config:cache && \
+CMD composer install --no-interaction --optimize-autoloader && \
+    php artisan config:cache && \
     php artisan route:cache && \
     php artisan view:cache && \
     php artisan storage:link && \
